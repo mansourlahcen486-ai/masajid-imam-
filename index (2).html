@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أعطال مساجد مدينة خليفة – مجموعة الإمام عزالدين الكرافس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'sans-serif']
+          },
+          colors: {
+            ivory: '#FAF7F2',
+            beige: {
+              50: '#F7F2E9',
+              100: '#EFE7D8',
+              200: '#E2D5C1',
+              300: '#CFC0A7'
+            },
+            sand: {
+              100: '#F3ECE0',
+              200: '#E6D8C3',
+              300: '#D4C1A5'
+            },
+            umber: {
+              500: '#8C6D4F',
+              600: '#72563C',
+              700: '#59422D',
+              800: '#423020'
+            },
+            gold: {
+              400: '#C5A267',
+              500: '#B08D53',
+              600: '#92723F'
+            },
+            warmgray: {
+              500: '#78716C',
+              600: '#57534E',
+              700: '#44403C',
+              800: '#292524'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #FAF7F2;
+      color: #292524;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-surface {
+      background-color: #FFFFFF;
+      border: 1px solid #E2D5C1;
+    }
+    .soft-panel {
+      background-color: #F7F2E9;
+      border: 1px solid #E2D5C1;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .card-surface, .soft-panel {
+        box-shadow: none !important;
+        border-color: #D4C1A5 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-ivory text-warmgray-800 antialiased">
+
+  <!-- الشريط العلوي -->
+  <header class="bg-beige-50 border-b border-beige-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-umber-700 text-ivory flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-mosque text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-bold text-umber-800 leading-snug">
+            أعطال مساجد مدينة خليفة – مجموعة الإمام عزالدين الكرافس
+          </h1>
+          <p class="text-xs text-warmgray-600" id="currentDateDisplay"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="storageBadge" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-beige-100 text-umber-700 border border-beige-200">
+          <i class="fa-solid fa-database text-gold-600"></i>
+          <span id="storageModeText">تخزين محلي دائم</span>
+        </span>
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm px-3 py-2 rounded-lg bg-beige-100 hover:bg-beige-200 text-umber-800 border border-beige-300 transition">
+          <i class="fa-solid fa-sliders"></i>
+          <span>الإعدادات والربط</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط التنقل الرئيسي -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-2">
+      <button onclick="switchTab('imam')" id="tab-imam" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-umber-700 text-ivory">
+        <i class="fa-solid fa-file-circle-plus ml-1.5"></i>
+        واجهة الإمام (رفع بلاغ)
+      </button>
+      <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-beige-100 text-umber-800 hover:bg-beige-200">
+        <i class="fa-solid fa-user-shield ml-1.5"></i>
+        لوحة تحكم المسؤول
+      </button>
+      <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-beige-100 text-umber-800 hover:bg-beige-200">
+        <i class="fa-solid fa-file-export ml-1.5"></i>
+        التقارير والتصدير
+      </button>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- بطاقات الإحصاءات المختصرة -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="card-surface rounded-xl p-4">
+        <div class="text-xs text-warmgray-600 mb-1">إجمالي البلاغات المسجلة</div>
+        <div class="text-2xl font-bold text-umber-800" id="stat-total">0</div>
+      </div>
+      <div class="card-surface rounded-xl p-4">
+        <div class="text-xs text-warmgray-600 mb-1">بلاغ جديد / قيد المعالجة</div>
+        <div class="text-2xl font-bold text-red-700" id="stat-open">0</div>
+      </div>
+      <div class="card-surface rounded-xl p-4">
+        <div class="text-xs text-warmgray-600 mb-1">بانتظار قطع / فني</div>
+        <div class="text-2xl font-bold text-amber-700" id="stat-pending">0</div>
+      </div>
+      <div class="card-surface rounded-xl p-4">
+        <div class="text-xs text-warmgray-600 mb-1">تم الإنجاز والمعالجة</div>
+        <div class="text-2xl font-bold text-green-700" id="stat-resolved">0</div>
+      </div>
+    </section>
+
+    <!-- القسم الأول: واجهة الإمام -->
+    <section id="view-imam" class="space-y-6">
+      <div class="card-surface rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-beige-200">
+          <div>
+            <h2 class="text-lg font-bold text-umber-800">تسجيل بلاغ عطل جديد</h2>
+            <p class="text-xs sm:text-sm text-warmgray-600">يتم توليد رقم بلاغ متسلسل تلقائيًا مع تسجيل تاريخ اليوم/الشهر/السنة بتوقيت الإمارات.</p>
+          </div>
+          <div class="soft-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-umber-800">
+            رقم البلاغ التالي: <span id="nextTicketNumber" class="font-bold text-gold-600">MK-0001</span>
+          </div>
+        </div>
+
+        <form id="faultForm" onsubmit="handleAddFault(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-umber-800 mb-1.5">اسم المسجد <span class="text-red-600">*</span></label>
+            <input type="text" id="mosqueName" list="mosquesList" required placeholder="مثال: مسجد مدينة خليفة"
+              class="w-full rounded-xl border border-beige-300 bg-ivory px-3.5 py-2.5 text-sm focus:outline-none focus:border-umber-600" />
+            <datalist id="mosquesList"></datalist>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-umber-800 mb-1.5">اسم الإمام المبلّغ <span class="text-red-600">*</span></label>
+            <input type="text" id="imamName" required placeholder="أدخل اسم الإمام"
+              class="w-full rounded-xl border border-beige-300 bg-ivory px-3.5 py-2.5 text-sm focus:outline-none focus:border-umber-600" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-umber-800 mb-1.5">تصنيف العطل <span class="text-red-600">*</span></label>
+            <select id="category" required class="w-full rounded-xl border border-beige-300 bg-ivory px-3.5 py-2.5 text-sm focus:outline-none focus:border-umber-600">
+              <option value="التكييف والتبريد">التكييف والتبريد</option>
+              <option value="الكهرباء والإنارة">الكهرباء والإنارة</option>
+              <option value="السباكة والمياه">السباكة والمياه</option>
+              <option value="الصوتيات والمكبرات">الصوتيات والمكبرات</option>
+              <option value="الأبواب والنجارة">الأبواب والنجارة</option>
+              <option value="أعطال أخرى">أعطال أخرى</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-umber-800 mb-1.5">درجة الأولوية <span class="text-red-600">*</span></label>
+            <select id="priority" required class="w-full rounded-xl border border-beige-300 bg-ivory px-3.5 py-2.5 text-sm focus:outline-none focus:border-umber-600">
+              <option value="عاجل">عاجل</option>
+              <option value="متوسط" selected>متوسط</option>
+              <option value="عادي">عادي</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-umber-800 mb-1.5">موقع العطل داخل المسجد</label>
+            <input type="text" id="locationDetail" placeholder="مثال: قاعة الصلاة الرئيسية / الميضأة"
+              class="w-full rounded-xl border border-beige-300 bg-ivory px-3.5 py-2.5 text-sm focus:outline-none focus:border-umber-600" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-umber-800 mb-1.5">رقم التواصل (اختياري)</label>
+            <input type="text" id="contactPhone" placeholder="05xxxxxxxx"
+              class="w-full rounded-xl border border-beige-300 bg-ivory px-3.5 py-2.5 text-sm focus:outline-none focus:border-umber-600" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-umber-800 mb-1.5">وصف العطل وتفاصيله <span class="text-red-600">*</span></label>
+            <textarea id="description" rows="3" required placeholder="اشرح طبيعة العطل بدقة ليسهل سرعة معالجته..."
+              class="w-full rounded-xl border border-beige-300 bg-ivory px-3.5 py-2.5 text-sm focus:outline-none focus:border-umber-600"></textarea>
+          </div>
+
+          <div class="md:col-span-2 flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button type="reset" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-beige-100 hover:bg-beige-200 text-umber-800 border border-beige-300 transition">
+              تفريغ الحقول
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-umber-700 hover:bg-umber-800 text-ivory shadow-sm transition">
+              <i class="fa-solid fa-paper-plane ml-1.5"></i>
+              إرسال وحفظ البلاغ
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- سجل البلاغات الأخير للإمام -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="text-base sm:text-lg font-bold text-umber-800">البلاغات المسجلة في النظام</h3>
+          <input type="text" id="imamSearchInput" oninput="renderAll()" placeholder="بحث برقم البلاغ أو اسم المسجد..."
+            class="w-full sm:w-72 rounded-xl border border-beige-300 bg-ivory px-3.5 py-2 text-sm focus:outline-none focus:border-umber-600" />
+        </div>
+        <div id="imamTicketsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: لوحة تحكم المسؤول -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="card-surface rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-beige-200">
+          <div>
+            <h2 class="text-lg font-bold text-umber-800">لوحة متابعة ومعالجة الأعطال (المسؤول)</h2>
+            <p class="text-xs sm:text-sm text-warmgray-600">تحديث حالة البلاغ وملاحظات الصيانة وحذف أو إدارة السجلات والنسخ الاحتياطي.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="adminFilterStatus" onchange="renderAll()" class="rounded-xl border border-beige-300 bg-ivory px-3 py-2 text-sm">
+              <option value="ALL">جميع الحالات</option>
+              <option value="جديد">جديد</option>
+              <option value="قيد المعالجة">قيد المعالجة</option>
+              <option value="بانتظار قطع">بانتظار قطع</option>
+              <option value="منجز">منجز</option>
+            </select>
+            <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-beige-100 hover:bg-beige-200 text-umber-800 border border-beige-300">
+              <i class="fa-solid fa-download ml-1"></i>
+              نسخة JSON
+            </button>
+            <label class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-beige-100 hover:bg-beige-200 text-umber-800 border border-beige-300 cursor-pointer">
+              <i class="fa-solid fa-upload ml-1"></i>
+              استعادة JSON
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- إدارة قائمة المساجد السريعة -->
+        <div class="soft-panel rounded-xl p-4 mb-5">
+          <div class="text-sm font-bold text-umber-800 mb-2.5">إدارة قائمة مساجد المجموعة السريعة</div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <input type="text" id="newMosqueInput" placeholder="أضف اسم مسجد جديد..."
+              class="flex-1 min-w-[200px] rounded-xl border border-beige-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:border-umber-600" />
+            <button onclick="addMosquePreset()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-umber-700 hover:bg-umber-800 text-ivory">
+              إضافة مسجد
+            </button>
+          </div>
+          <div id="mosquesTagsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-sm">
+            <thead>
+              <tr class="bg-beige-100 text-umber-800 border-b border-beige-200">
+                <th class="py-3 px-3 font-bold">الرقم</th>
+                <th class="py-3 px-3 font-bold">التاريخ</th>
+                <th class="py-3 px-3 font-bold">المسجد</th>
+                <th class="py-3 px-3 font-bold">الإمام</th>
+                <th class="py-3 px-3 font-bold">العطل</th>
+                <th class="py-3 px-3 font-bold">حالة البلاغ</th>
+                <th class="py-3 px-3 font-bold">ملاحظة المعالجة</th>
+                <th class="py-3 px-3 font-bold">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-beige-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الثالث: التقارير والتصدير -->
+    <section id="view-reports" class="hidden space-y-6">
+      <div class="card-surface rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-beige-200 no-print">
+          <div>
+            <h2 class="text-lg font-bold text-umber-800">التقارير والتصدير الرسمي</h2>
+            <p class="text-xs sm:text-sm text-warmgray-600">طباعة أو حفظ تقرير PDF، وتصدير البيانات إلى Excel (.xlsx) أو Word (.doc).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-umber-700 hover:bg-umber-800 text-ivory">
+              <i class="fa-solid fa-print ml-1.5"></i>
+              طباعة / حفظ PDF
+            </button>
+            <button onclick="exportToExcel()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-beige-100 hover:bg-beige-200 text-umber-800 border border-beige-300">
+              <i class="fa-solid fa-file-excel ml-1.5"></i>
+              تصدير Excel
+            </button>
+            <button onclick="exportToWord()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-beige-100 hover:bg-beige-200 text-umber-800 border border-beige-300">
+              <i class="fa-solid fa-file-word ml-1.5"></i>
+              تصدير Word
+            </button>
+          </div>
+        </div>
+
+        <div id="reportPreviewContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة الإعدادات والربط السحابي -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-ivory border border-beige-300 rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-beige-200 pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-umber-800">إعدادات الربط السحابي (Firebase) والبيانات</h3>
+        <button onclick="closeSettingsModal()" class="text-warmgray-600 hover:text-umber-800 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-warmgray-600 leading-relaxed">
+        يعمل التطبيق تلقائيًا بالتخزين المحلي الدائم في المتصفح حتى بدون إعدادات سحابية، ويمكنك أيضًا لصق كائن إعدادات Firebase JSON لتفعيل المزامنة السحابية بين الأجهزة.
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-umber-800 mb-1">إعدادات Firebase (JSON اختياري)</label>
+        <textarea id="firebaseConfigInput" rows="6" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
+          class="w-full rounded-xl border border-beige-300 bg-white p-3 text-xs font-mono focus:outline-none focus:border-umber-600"></textarea>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button onclick="clearFirebaseConfig()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-beige-100 hover:bg-beige-200 text-umber-800 border border-beige-300">
+          الاعتماد على التخزين المحلي فقط
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-beige-100 text-umber-800">إلغاء</button>
+          <button onclick="saveFirebaseConfig()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-umber-700 hover:bg-umber-800 text-ivory">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- التذييل السفلي الثابت -->
+  <footer class="bg-ivory border-t border-beige-200 py-3.5 px-4 text-center mt-auto no-print">
+    <p class="text-xs sm:text-sm font-medium text-gold-600">
+      من تصميم وإعداد لحسن أيت منصور
+    </p>
+  </footer>
+
+  <script>
+    const STORAGE_KEY_TICKETS = 'mk_khalifa_faults_v1';
+    const STORAGE_KEY_MOSQUES = 'mk_khalifa_mosques_v1';
+    const STORAGE_KEY_FIREBASE = 'mk_khalifa_firebase_v1';
+
+    let tickets = [];
+    let mosques = [];
+
+    function getUAEDateString() {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Dubai',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        }).format(new Date());
+      } catch (e) {
+        const d = new Date();
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+        return `${day}/${month}/${year}`;
+      }
+    }
+
+    function loadData() {
+      try {
+        const savedTickets = localStorage.getItem(STORAGE_KEY_TICKETS);
+        tickets = savedTickets ? JSON.parse(savedTickets) : [];
+      } catch (e) {
+        tickets = [];
+      }
+
+      try {
+        const savedMosques = localStorage.getItem(STORAGE_KEY_MOSQUES);
+        mosques = savedMosques ? JSON.parse(savedMosques) : [
+          'مسجد مدينة خليفة',
+          'مسجد الإمام عزالدين الكرافس',
+          'مسجد الحي الشرقي',
+          'مسجد الحي الغربي'
+        ];
+      } catch (e) {
+        mosques = ['مسجد مدينة خليفة'];
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_TICKETS, JSON.stringify(tickets));
+      localStorage.setItem(STORAGE_KEY_MOSQUES, JSON.stringify(mosques));
+    }
+
+    function generateNextTicketNumber() {
+      const maxNum = tickets.reduce((max, t) => {
+        const match = String(t.ticketNumber || '').match(/(\d+)$/);
+        const num = match ? parseInt(match[1], 10) : 0;
+        return num > max ? num : max;
+      }, 0);
+      return `MK-${String(maxNum + 1).padStart(4, '0')}`;
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'منجز') {
+        return 'bg-green-100 text-green-800 border border-green-300';
+      }
+      return 'bg-red-100 text-red-800 border border-red-300';
+    }
+
+    function switchTab(tabName) {
+      ['imam', 'admin', 'reports'].forEach(name => {
+        document.getElementById(`view-${name}`).classList.toggle('hidden', name !== tabName);
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tabName) {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-umber-700 text-ivory';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-beige-100 text-umber-800 hover:bg-beige-200';
+        }
+      });
+      renderAll();
+    }
+
+    function handleAddFault(event) {
+      event.preventDefault();
+      const mosqueName = document.getElementById('mosqueName').value.trim();
+      const imamName = document.getElementById('imamName').value.trim();
+      const category = document.getElementById('category').value;
+      const priority = document.getElementById('priority').value;
+      const locationDetail = document.getElementById('locationDetail').value.trim();
+      const contactPhone = document.getElementById('contactPhone').value.trim();
+      const description = document.getElementById('description').value.trim();
+
+      if (!mosqueName || !imamName || !description) return;
+
+      if (!mosques.includes(mosqueName)) {
+        mosques.push(mosqueName);
+      }
+
+      const newTicket = {
+        id: Date.now().toString(),
+        ticketNumber: generateNextTicketNumber(),
+        date: getUAEDateString(),
+        mosqueName,
+        imamName,
+        category,
+        priority,
+        locationDetail: locationDetail || 'غير محدد',
+        contactPhone: contactPhone || '-',
+        description,
+        status: 'جديد',
+        adminNote: ''
+      };
+
+      tickets.unshift(newTicket);
+      saveData();
+      document.getElementById('faultForm').reset();
+      renderAll();
+      alert(`تم حفظ البلاغ بنجاح برقم: ${newTicket.ticketNumber}`);
+    }
+
+    function updateTicketStatus(id, newStatus) {
+      const target = tickets.find(t => t.id === id);
+      if (!target) return;
+      target.status = newStatus;
+      saveData();
+      renderAll();
+    }
+
+    function updateTicketNote(id, noteText) {
+      const target = tickets.find(t => t.id === id);
+      if (!target) return;
+      target.adminNote = noteText;
+      saveData();
+    }
+
+    function deleteTicket(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا البلاغ نهائيًا؟')) return;
+      tickets = tickets.filter(t => t.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function addMosquePreset() {
+      const input = document.getElementById('newMosqueInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!mosques.includes(name)) {
+        mosques.push(name);
+        saveData();
+        renderAll();
+      }
+      input.value = '';
+    }
+
+    function removeMosquePreset(name) {
+      mosques = mosques.filter(m => m !== name);
+      saveData();
+      renderAll();
+    }
+
+    function renderStats() {
+      const total = tickets.length;
+      const openCount = tickets.filter(t => t.status === 'جديد' || t.status === 'قيد المعالجة').length;
+      const pendingCount = tickets.filter(t => t.status === 'بانتظار قطع').length;
+      const resolvedCount = tickets.filter(t => t.status === 'منجز').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-open').textContent = openCount;
+      document.getElementById('stat-pending').textContent = pendingCount;
+      document.getElementById('stat-resolved').textContent = resolvedCount;
+      document.getElementById('nextTicketNumber').textContent = generateNextTicketNumber();
+    }
+
+    function renderMosquesOptions() {
+      const datalist = document.getElementById('mosquesList');
+      datalist.innerHTML = mosques.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+
+      const container = document.getElementById('mosquesTagsContainer');
+      if (container) {
+        container.innerHTML = mosques.map(m => `
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs bg-white border border-beige-300 text-umber-800">
+            <span>${escapeHtml(m)}</span>
+            <button type="button" onclick="removeMosquePreset('${escapeJs(m)}')" class="text-warmgray-500 hover:text-red-700">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </span>
+        `).join('');
+      }
+    }
+
+    function renderImamList() {
+      const q = (document.getElementById('imamSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = tickets.filter(t =>
+        !q ||
+        String(t.ticketNumber).toLowerCase().includes(q) ||
+        String(t.mosqueName).toLowerCase().includes(q) ||
+        String(t.imamName).toLowerCase().includes(q) ||
+        String(t.description).toLowerCase().includes(q)
+      );
+
+      const listEl = document.getElementById('imamTicketsList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 rounded-xl bg-beige-50 border border-dashed border-beige-300 text-warmgray-600 text-sm">
+            لا توجد بلاغات مسجلة حتى الآن.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => `
+        <div class="rounded-xl border border-beige-200 bg-ivory p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-umber-800">${escapeHtml(t.ticketNumber)}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-beige-100 text-umber-700 border border-beige-200">${escapeHtml(t.mosqueName)}</span>
+              <span class="text-xs text-warmgray-600">${escapeHtml(t.date)}</span>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full ${getStatusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>
+          </div>
+          <p class="text-sm text-warmgray-800">${escapeHtml(t.description)}</p>
+          <div class="flex flex-wrap items-center gap-4 text-xs text-warmgray-600">
+            <span><strong>الإمام:</strong> ${escapeHtml(t.imamName)}</span>
+            <span><strong>التصنيف:</strong> ${escapeHtml(t.category)}</span>
+            <span><strong>الأولوية:</strong> ${escapeHtml(t.priority)}</span>
+            <span><strong>الموقع:</strong> ${escapeHtml(t.locationDetail)}</span>
+          </div>
+          ${t.adminNote ? `<div class="text-xs bg-white border border-beige-200 rounded-lg px-3 py-2 text-umber-800"><strong>ملاحظة الصيانة:</strong> ${escapeHtml(t.adminNote)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBody');
+      if (!tbody) return;
+
+      const statusFilter = document.getElementById('adminFilterStatus')?.value || 'ALL';
+      const rows = tickets.filter(t => statusFilter === 'ALL' || t.status === statusFilter);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-warmgray-600">لا توجد سجلات مطابقة للعرض.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(t => `
+        <tr class="hover:bg-beige-50/70">
+          <td class="py-3 px-3 font-bold text-umber-800 whitespace-nowrap">${escapeHtml(t.ticketNumber)}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${escapeHtml(t.date)}</td>
+          <td class="py-3 px-3 font-semibold">${escapeHtml(t.mosqueName)}</td>
+          <td class="py-3 px-3">${escapeHtml(t.imamName)}</td>
+          <td class="py-3 px-3">
+            <div class="font-medium">${escapeHtml(t.category)}</div>
+            <div class="text-xs text-warmgray-600 max-w-xs">${escapeHtml(t.description)}</div>
+          </td>
+          <td class="py-3 px-3">
+            <select onchange="updateTicketStatus('${t.id}', this.value)" class="rounded-lg border border-beige-300 bg-white px-2.5 py-1.5 text-xs font-bold ${getStatusBadgeClass(t.status)}">
+              <option value="جديد" ${t.status === 'جديد' ? 'selected' : ''}>جديد</option>
+              <option value="قيد المعالجة" ${t.status === 'قيد المعالجة' ? 'selected' : ''}>قيد المعالجة</option>
+              <option value="بانتظار قطع" ${t.status === 'بانتظار قطع' ? 'selected' : ''}>بانتظار قطع</option>
+              <option value="منجز" ${t.status === 'منجز' ? 'selected' : ''}>منجز</option>
+            </select>
+          </td>
+          <td class="py-3 px-3">
+            <input type="text" value="${escapeAttr(t.adminNote || '')}" onchange="updateTicketNote('${t.id}', this.value)" placeholder="إضافة ملاحظة..."
+              class="w-44 rounded-lg border border-beige-300 bg-white px-2.5 py-1.5 text-xs" />
+          </td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <button onclick="deleteTicket('${t.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200">
+              حذف
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderReportsPreview() {
+      const container = document.getElementById('reportPreviewContainer');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="border border-beige-200 rounded-xl p-4 sm:p-5 bg-ivory space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beige-200 pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-umber-800">تقرير أعطال مساجد مدينة خليفة – مجموعة الإمام عزالدين الكرافس</h3>
+              <p class="text-xs text-warmgray-600">تاريخ التقرير: ${getUAEDateString()} | إجمالي البلاغات: ${tickets.length}</p>
+            </div>
+            <div class="text-xs font-semibold text-gold-600">من تصميم وإعداد لحسن أيت منصور</div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse text-xs sm:text-sm bg-white">
+              <thead>
+                <tr class="bg-beige-100 text-umber-800 border-b border-beige-200">
+                  <th class="py-2.5 px-3">رقم البلاغ</th>
+                  <th class="py-2.5 px-3">التاريخ</th>
+                  <th class="py-2.5 px-3">المسجد</th>
+                  <th class="py-2.5 px-3">الإمام</th>
+                  <th class="py-2.5 px-3">التصنيف</th>
+                  <th class="py-2.5 px-3">الوصف</th>
+                  <th class="py-2.5 px-3">الحالة</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-beige-200">
+                ${tickets.length ? tickets.map(t => `
+                  <tr>
+                    <td class="py-2 px-3 font-bold">${escapeHtml(t.ticketNumber)}</td>
+                    <td class="py-2 px-3">${escapeHtml(t.date)}</td>
+                    <td class="py-2 px-3">${escapeHtml(t.mosqueName)}</td>
+                    <td class="py-2 px-3">${escapeHtml(t.imamName)}</td>
+                    <td class="py-2 px-3">${escapeHtml(t.category)}</td>
+                    <td class="py-2 px-3">${escapeHtml(t.description)}</td>
+                    <td class="py-2 px-3 font-bold">${escapeHtml(t.status)}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="7" class="py-6 text-center text-warmgray-600">لا توجد بيانات للتصدير حاليًا.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('مكتبة Excel غير متاحة حاليًا، يمكنك استخدام الطباعة أو تصدير Word.');
+        return;
+      }
+      const data = tickets.map(t => ({
+        'رقم البلاغ': t.ticketNumber,
+        'التاريخ': t.date,
+        'المسجد': t.mosqueName,
+        'الإمام': t.imamName,
+        'التصنيف': t.category,
+        'الأولوية': t.priority,
+        'الموقع': t.locationDetail,
+        'وصف العطل': t.description,
+        'حالة البلاغ': t.status,
+        'ملاحظة المعالجة': t.adminNote || ''
+      }));
+      const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ 'ملاحظة': 'لا توجد بلاغات مسجلة' }]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'أعطال المساجد');
+      XLSX.writeFile(wb, `اعطال-مساجد-مدينة-خليفة-${getUAEDateString().replace(/\//g, '-')}.xlsx`);
+    }
+
+    function exportToWord() {
+      const rowsHtml = tickets.map(t => `
+        <tr>
+          <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(t.ticketNumber)}</td>
+          <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(t.date)}</td>
+          <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(t.mosqueName)}</td>
+          <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(t.imamName)}</td>
+          <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(t.category)}</td>
+          <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(t.description)}</td>
+          <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(t.status)}</td>
+        </tr>
+      `).join('');
+
+      const wordContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
+        <head><meta charset="utf-8"><title>تقرير أعطال المساجد</title></head>
+        <body style="font-family:Cairo,Arial,sans-serif;direction:rtl;text-align:right;">
+          <h2>أعطال مساجد مدينة خليفة – مجموعة الإمام عزالدين الكرافس</h2>
+          <p>تاريخ التقرير: ${getUAEDateString()}</p>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="background:#EFE7D8;">
+                <th style="border:1px solid #ccc;padding:6px;">رقم البلاغ</th>
+                <th style="border:1px solid #ccc;padding:6px;">التاريخ</th>
+                <th style="border:1px solid #ccc;padding:6px;">المسجد</th>
+                <th style="border:1px solid #ccc;padding:6px;">الإمام</th>
+                <th style="border:1px solid #ccc;padding:6px;">التصنيف</th>
+                <th style="border:1px solid #ccc;padding:6px;">الوصف</th>
+                <th style="border:1px solid #ccc;padding:6px;">الحالة</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="7" style="border:1px solid #ccc;padding:8px;text-align:center;">لا توجد بيانات</td></tr>'}</tbody>
+          </table>
+          <p style="margin-top:16px;color:#92723F;">من تصميم وإعداد لحسن أيت منصور</p>
+        </body>
+        </html>
+      `;
+      const blob = new Blob(['﻿', wordContent], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `اعطال-مساجد-مدينة-خليفة-${getUAEDateString().replace(/\//g, '-')}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackupJSON() {
+      const payload = JSON.stringify({ tickets, mosques, exportedAt: getUAEDateString() }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة-احتياطية-اعطال-المساجد-${getUAEDateString().replace(/\//g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.tickets)) {
+            tickets = parsed.tickets;
+          }
+          if (Array.isArray(parsed.mosques)) {
+            mosques = parsed.mosques;
+          }
+          saveData();
+          renderAll();
+          alert('تمت استعادة النسخة الاحتياطية بنجاح.');
+        } catch (err) {
+          alert('تعذر قراءة ملف النسخة الاحتياطية.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openSettingsModal() {
+      const savedFb = localStorage.getItem(STORAGE_KEY_FIREBASE) || '';
+      document.getElementById('firebaseConfigInput').value = savedFb;
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveFirebaseConfig() {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      if (!raw) {
+        clearFirebaseConfig();
+        return;
+      }
+      try {
+        JSON.parse(raw);
+        localStorage.setItem(STORAGE_KEY_FIREBASE, raw);
+        updateStorageBadge();
+        closeSettingsModal();
+        alert('تم حفظ إعدادات الربط في المتصفح.');
+      } catch (e) {
+        alert('يرجى إدخال صيغة JSON صحيحة.');
+      }
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(STORAGE_KEY_FIREBASE);
+      document.getElementById('firebaseConfigInput').value = '';
+      updateStorageBadge();
+      closeSettingsModal();
+    }
+
+    function updateStorageBadge() {
+      const hasFb = Boolean(localStorage.getItem(STORAGE_KEY_FIREBASE));
+      document.getElementById('storageModeText').textContent = hasFb ? 'إعداد سحابي محفوظ + تخزين محلي' : 'تخزين محلي دائم';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function escapeJs(str) {
+      return String(str ?? '').replace(/\/g, '\\').replace(/'/g, "\'");
+    }
+
+    function renderAll() {
+      document.getElementById('currentDateDisplay').textContent = `التاريخ: ${getUAEDateString()} (توقيت الإمارات)`;
+      renderStats();
+      renderMosquesOptions();
+      renderImamList();
+      renderAdminTable();
+      renderReportsPreview();
+      updateStorageBadge();
+    }
+
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
